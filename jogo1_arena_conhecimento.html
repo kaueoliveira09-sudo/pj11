@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arena do Conhecimento</title><style>
+:root{--bg:#111;--card:#1c1c1c;--acc:#0cf;--txt:#eee;--mudo:#999;--borda:#0cf;--ok:#3f8;--ruim:#f46;--fonte:"Segoe UI",Arial,sans-serif;--raio:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--fonte);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:2px solid var(--borda)}
+h1{margin:0;font-size:1.25rem;color:var(--acc)}main{max-width:760px;margin:22px auto;padding:0 14px}
+.card{background:var(--card);border:2px solid var(--borda);border-radius:var(--raio);padding:20px;margin-bottom:14px}
+.oculto{display:none!important}
+input{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:2px solid #555;background:#0006;color:var(--txt);font-size:1rem;font-family:inherit}
+button{background:var(--acc);border:0;color:#000;font-weight:700;padding:11px 20px;border-radius:8px;cursor:pointer;font-size:1rem;font-family:inherit}
+button:hover{filter:brightness(1.15)}header button{padding:8px 14px;font-size:.85rem}
+.mudo{color:var(--mudo);font-size:.92rem}.erro{color:var(--ruim)}.destaque{color:var(--acc);font-size:1.1rem;min-height:1.4em}
+.lista{padding-left:20px}.lista li{padding:3px 0}.linha{display:flex;gap:10px}.linha>*{flex:1}
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay .card{max-width:540px;max-height:90vh;overflow:auto;margin:0}
+button.sec{background:#666;color:#fff}.linha h3{margin:4px 0}
+
+
+:root{--bg:#0a0a1a;--card:#14143a;--acc:#00f0ff;--borda:#00f0ff;--fonte:"Segoe UI",Arial,sans-serif}
+body{background:radial-gradient(circle at 20% 0,#1b0f3d,#0a0a1a 60%)}
+h1{text-shadow:0 0 10px #00f0ff;letter-spacing:2px}.card{box-shadow:0 0 22px #00f0ff44}
+button{background:linear-gradient(90deg,#ff2bd6,#00f0ff)}
+.topo{display:flex;justify-content:space-between;font-weight:700}#tempo{color:#ff2bd6;font-size:1.4rem}
+.barra{height:8px;background:#0c0c28;border-radius:6px;overflow:hidden;margin:8px 0 16px}
+#barraTempo{height:100%;width:100%;background:linear-gradient(90deg,#39ff88,#00f0ff)}
+#opcoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#opcoes button{background:#0c0c28;color:#e8e8ff;border:1px solid #00f0ff;text-align:left;padding:16px}
+#opcoes button.certa{background:#39ff88;color:#041}#opcoes button.errada{background:#ff4d6d;color:#fff}
+#opcoes button.marcada{outline:3px solid #ff2bd6}
+@media(max-width:560px){#opcoes{grid-template-columns:1fr}}</style></head><body>
+<header><h1>⚡ Arena do Conhecimento</h1><button id="btnAjuda">? Ajuda (F1)</button></header>
+<main>
+<section id="login" class="tela card"><h2>Login dos jogadores</h2>
+<p class="mudo">Jogo para 2 jogadores no mesmo aparelho, sem internet. Use um usuário novo para criar a conta ou um existente com a mesma senha. Os dados ficam só neste navegador.</p>
+<div class="linha"><div><h3>Jogador 1</h3><input id="u1" placeholder="Usuário" maxlength="16"><input id="s1" type="password" placeholder="Senha"></div>
+<div><h3>Jogador 2</h3><input id="u2" placeholder="Usuário" maxlength="16"><input id="s2" type="password" placeholder="Senha"></div></div>
+<button id="btnLogin">Entrar</button><p id="erroLogin" class="erro"></p></section>
+<section id="lobby" class="tela card oculto"><h2 id="dupla"></h2><p class="mudo">Objetivo: some mais pontos que o outro jogador ao longo de 3 fases de perguntas.</p>
+<button id="btnJogar">Iniciar partida</button> <button id="btnTrocar" class="sec">Trocar jogadores</button>
+<h3>🏆 Ranking (neste aparelho)</h3><ol id="ranking" class="lista"></ol></section>
+<section id="fase" class="tela card oculto"><h2 id="faseTit"></h2><p id="faseTxt" class="destaque"></p></section>
+<section id="jogo" class="tela card oculto"><div class="topo"><span id="qInfo"></span><span id="tempo">0</span></div>
+<div class="barra"><div id="barraTempo"></div></div><h2 id="pergunta"></h2><div id="opcoes"></div><p id="feedback" class="destaque"></p><ul id="placar" class="lista"></ul></section>
+<section id="fimFase" class="tela card oculto"><h2>Fim da fase</h2><p id="fimFaseTxt" class="destaque"></p><ul id="placarFase" class="lista"></ul></section>
+<section id="final" class="tela card oculto"><h2>🏁 Resultado final</h2><p id="finalMsg" class="destaque"></p><ol id="rankFinal" class="lista"></ol>
+<button id="btnDeNovo">Jogar de novo</button> <button id="btnMenu" class="sec">Voltar ao menu</button></section>
+</main>
+<div id="ajuda" class="overlay oculto"><div class="card"><h2>Como jogar</h2><ul><li><b>Objetivo:</b> fazer mais pontos que o outro jogador nas 3 fases.</li>
+<li><b>Como jogar no mesmo teclado:</b> as perguntas aparecem para os dois ao mesmo tempo. O Jogador 1 responde com as teclas <b>Q W E R</b> (opções 1 a 4) e o Jogador 2 com <b>U I O P</b>.</li>
+<li><b>Pontos:</b> cada acerto vale 100 mais até 100 de bônus por velocidade. Só vale a primeira tecla de cada jogador.</li>
+<li><b>Meta da fase:</b> bater o mínimo de acertos (3, 3 e 4 de 5) rende +200 pontos.</li>
+<li><b>Tempo:</b> 15s, 12s e 10s por pergunta.</li></ul><p class="mudo">F1 abre e fecha esta ajuda em qualquer tela.</p><button id="btnFechar">Entendi</button></div></div>
+<script>
+const GAME='quiz_off';
+
+const $=s=>document.querySelector(s);
+const mem={};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+const J=(k,d)=>{try{return JSON.parse(LS.get(k))||d}catch(e){return d}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let users=J(GAME+'_u',{}),rank=J(GAME+'_r',{}),nomes=['',''],NE=['',''];
+const tela=id=>{document.querySelectorAll('.tela').forEach(t=>t.classList.add('oculto'));$('#'+id).classList.remove('oculto')};
+const abrirAjuda=()=>$('#ajuda').classList.remove('oculto');
+const fecharAjuda=()=>{$('#ajuda').classList.add('oculto');LS.set(GAME+'_tut','1')};
+const altAjuda=()=>$('#ajuda').classList.contains('oculto')?abrirAjuda():fecharAjuda();
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
+const rnd=n=>Math.floor(Math.random()*n);
+function mostrarRanking(){const r=Object.entries(rank).sort((a,b)=>b[1]-a[1]).slice(0,10);$('#ranking').innerHTML=r.length?r.map(x=>`<li>${esc(x[0])}: ${x[1]} pts</li>`).join(''):'<li class="mudo">Ninguém pontuou ainda.</li>'}
+function login(){
+ const n=[$('#u1').value.trim(),$('#u2').value.trim()],s=[$('#s1').value,$('#s2').value],e=$('#erroLogin');
+ for(let i=0;i<2;i++)if(n[i].length<3||n[i].length>16||s[i].length<3){e.textContent=`Jogador ${i+1}: usuário de 3 a 16 caracteres e senha com 3 ou mais.`;return}
+ if(n[0].toLowerCase()===n[1].toLowerCase()){e.textContent='Os dois jogadores precisam ter usuários diferentes.';return}
+ for(let i=0;i<2;i++)if(users[n[i]]&&users[n[i]]!==hash(s[i])){e.textContent=`Jogador ${i+1}: senha incorreta para este usuário.`;return}
+ n.forEach((x,i)=>{if(!users[x])users[x]=hash(s[i])});LS.set(GAME+'_u',JSON.stringify(users));
+ nomes=n;NE=n.map(esc);e.textContent='';$('#dupla').innerHTML=`${NE[0]} (Jogador 1) x ${NE[1]} (Jogador 2)`;
+ mostrarRanking();tela('lobby');if(!LS.get(GAME+'_tut'))abrirAjuda();
+}
+function finalizar(ranking,msg){
+ ranking.forEach(j=>{rank[j.nome]=(rank[j.nome]||0)+j.pontos});LS.set(GAME+'_r',JSON.stringify(rank));
+ $('#finalMsg').textContent=msg||'';$('#rankFinal').innerHTML=ranking.map((j,i)=>`<li>${['🥇','🥈'][i]||''} ${esc(j.nome)}: ${j.pontos} pts</li>`).join('');mostrarRanking();tela('final');
+}
+$('#btnAjuda').onclick=altAjuda;$('#btnFechar').onclick=fecharAjuda;$('#btnLogin').onclick=login;
+$('#btnJogar').onclick=()=>iniciarJogo();$('#btnDeNovo').onclick=()=>iniciarJogo();
+$('#btnTrocar').onclick=()=>tela('login');$('#btnMenu').onclick=()=>{mostrarRanking();tela('lobby')};
+document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();altAjuda()}if(e.key==='Enter'&&!$('#login').classList.contains('oculto'))login()});
+
+
+const FASES=[
+{nome:'Aquecimento',tempo:15,meta:3,p:[["Qual é a capital do Brasil?",["São Paulo","Brasília","Rio de Janeiro","Salvador"],1],["Quantos lados tem um hexágono?",["5","6","7","8"],1],["Qual planeta é conhecido como Planeta Vermelho?",["Vênus","Júpiter","Marte","Saturno"],2],["Qual é o resultado de 12 x 8?",["86","96","108","92"],1],["Qual gás as plantas absorvem na fotossíntese?",["Oxigênio","Nitrogênio","Gás carbônico","Hélio"],2]]},
+{nome:'Conhecimentos Técnicos',tempo:12,meta:3,p:[["Qual a unidade de potência no SI?",["Joule","Watt","Newton","Pascal"],1],["O que significa a sigla CAPEX?",["Custo operacional","Despesa de capital","Capacidade extra","Capital externo"],1],["Qual é o melhor condutor elétrico entre os abaixo?",["Alumínio","Ferro","Prata","Chumbo"],2],["Qual processo transforma plástico fundido em peças usando moldes?",["Extrusão","Injeção","Laminação","Forjamento"],1],["Qual a fórmula da Lei de Ohm?",["V = R x I","P = V x t","F = m x a","E = m x c²"],0]]},
+{nome:'Desafio Final',tempo:10,meta:4,p:[["Quanto é a raiz quadrada de 144?",["10","11","12","14"],2],["Em que ano o homem pisou na Lua pela primeira vez?",["1965","1969","1972","1959"],1],["Qual é o maior oceano do planeta?",["Atlântico","Índico","Pacífico","Ártico"],2],["Qual indicador financeiro iguala o VPL a zero?",["Payback","TIR","ROI","EBITDA"],1],["Quantos bits formam um byte?",["4","8","16","32"],1]]}];
+const TEC=[['q','w','e','r'],['u','i','o','p']];
+let S={},rel=null,aberta=false;
+function iniciarJogo(){S={f:0,q:0,pts:[0,0],ac:[0,0],resp:[null,null]};abrirFase()}
+function abrirFase(){const f=FASES[S.f];S.q=0;S.ac=[0,0];$('#faseTit').textContent=`Fase ${S.f+1} de 3: ${f.nome}`;
+ $('#faseTxt').textContent=`Objetivo: acertar pelo menos ${f.meta} de ${f.p.length} perguntas (${f.tempo}s cada).`;tela('fase');setTimeout(pergunta,4000)}
+function pergunta(){const f=FASES[S.f],[t,ops]=f.p[S.q];S.resp=[null,null];aberta=true;S.t0=Date.now();
+ $('#qInfo').textContent=`Pergunta ${S.q+1}/${f.p.length}`;$('#pergunta').textContent=t;$('#feedback').textContent='';$('#placar').innerHTML='';
+ $('#opcoes').innerHTML=ops.map((o,i)=>`<button type="button">${i+1}. ${esc(o)}<br><small>${NE[0]}: ${TEC[0][i].toUpperCase()} &nbsp;|&nbsp; ${NE[1]}: ${TEC[1][i].toUpperCase()}</small></button>`).join('');
+ tela('jogo');contagem(f.tempo)}
+function contagem(seg){clearInterval(rel);const ini=Date.now();const f=()=>{const r=Math.max(0,seg-(Date.now()-ini)/1000);$('#tempo').textContent=Math.ceil(r);$('#barraTempo').style.width=(r/seg*100)+'%';if(r<=0){clearInterval(rel);fechar()}};f();rel=setInterval(f,200)}
+function fechar(){
+ if(!aberta)return;aberta=false;clearInterval(rel);const f=FASES[S.f],c=f.p[S.q][2],g=[0,0];
+ S.resp.forEach((r,i)=>{if(r&&r[0]===c){g[i]=100+Math.floor(100*Math.max(0,1-r[1]/f.tempo));S.ac[i]++;S.pts[i]+=g[i]}});
+ document.querySelectorAll('#opcoes button').forEach((b,i)=>{if(i===c)b.classList.add('certa');else if(S.resp.some(r=>r&&r[0]===i))b.classList.add('errada');
+  S.resp.forEach((r,k)=>{if(r&&r[0]===i)b.innerHTML+=` ◀ ${NE[k]}`})});
+ $('#feedback').innerHTML=`${NE[0]}: +${g[0]} &nbsp;|&nbsp; ${NE[1]}: +${g[1]}`;
+ $('#placar').innerHTML=NE.map((n,i)=>`<li>${n}: ${S.pts[i]} pts</li>`).join('');S.q++;
+ setTimeout(()=>S.q>=f.p.length?fimFase():pergunta(),3500)}
+function fimFase(){const f=FASES[S.f];[0,1].forEach(i=>{if(S.ac[i]>=f.meta)S.pts[i]+=200});
+ $('#fimFaseTxt').innerHTML=NE.map((n,i)=>`${n}: ${S.ac[i]} acertos ${S.ac[i]>=f.meta?'(meta batida, +200)':'(meta não batida)'}`).join(' &nbsp;|&nbsp; ');
+ $('#placarFase').innerHTML=NE.map((n,i)=>`<li>${n}: ${S.pts[i]} pts</li>`).join('');tela('fimFase');
+ setTimeout(()=>{S.f++;S.f>=FASES.length?fim():abrirFase()},5000)}
+function fim(){const o=[0,1].sort((a,b)=>S.pts[b]-S.pts[a]);finalizar(o.map(i=>({nome:nomes[i],pontos:S.pts[i]})),S.pts[0]===S.pts[1]?'Empate!':'Campeão da arena: '+nomes[o[0]])}
+document.addEventListener('keydown',e=>{if(!aberta)return;const k=e.key.toLowerCase();
+ [0,1].forEach(i=>{const x=TEC[i].indexOf(k);if(x>=0&&S.resp[i]===null){S.resp[i]=[x,(Date.now()-S.t0)/1000];$('#feedback').innerHTML=NE.filter((n,j)=>S.resp[j]).join(' e ')+' já respondeu...'}});
+ if(S.resp[0]&&S.resp[1])fechar()});
+
+</script></body></html>
